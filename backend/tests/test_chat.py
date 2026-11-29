@@ -5,8 +5,8 @@ from app.services.ai import chat_service
 
 
 @pytest.fixture
-def fake_ollama(monkeypatch):
-    """Replace local Ollama inference with a deterministic fake."""
+def fake_gemini(monkeypatch):
+    """Replace Gemini API inference with a deterministic fake."""
 
     captured = {}
 
@@ -16,7 +16,7 @@ def fake_ollama(monkeypatch):
         return "The main function starts the application."
 
     monkeypatch.setattr(
-        chat_service.ollama_service,
+        chat_service.gemini_service,
         "generate_response",
         fake_generate,
     )
@@ -53,7 +53,7 @@ def test_new_conversation_returns_answer_and_sources(
     project_factory,
     file_factory,
     chunk_factory,
-    fake_ollama,
+    fake_gemini,
 ):
     user, headers, project = _create_chunked_project(
         register_user,
@@ -79,11 +79,11 @@ def test_new_conversation_returns_answer_and_sources(
     assert data["sources"][0]["file_path"] == "src/main.py"
 
     # The system prompt is always supplied separately.
-    assert "untrusted" in fake_ollama["system_prompt"].lower()
+    assert "untrusted" in fake_gemini["system_prompt"].lower()
 
     # Source code is wrapped in clearly delimited reference context.
-    assert "CODEBASE CONTEXT" in fake_ollama["prompt"]
-    assert "What does the main function do?" in fake_ollama["prompt"]
+    assert "CODEBASE CONTEXT" in fake_gemini["prompt"]
+    assert "What does the main function do?" in fake_gemini["prompt"]
 
 
 def test_messages_are_persisted_and_retrievable(
@@ -92,7 +92,7 @@ def test_messages_are_persisted_and_retrievable(
     project_factory,
     file_factory,
     chunk_factory,
-    fake_ollama,
+    fake_gemini,
     db_session,
 ):
     user, headers, project = _create_chunked_project(
@@ -156,7 +156,7 @@ def test_follow_up_question_includes_conversation_history(
     project_factory,
     file_factory,
     chunk_factory,
-    fake_ollama,
+    fake_gemini,
 ):
     user, headers, project = _create_chunked_project(
         register_user,
@@ -186,7 +186,7 @@ def test_follow_up_question_includes_conversation_history(
     assert second.status_code == 200
     assert second.json()["conversation_id"] == conversation_id
 
-    prompt = fake_ollama["prompt"]
+    prompt = fake_gemini["prompt"]
 
     assert "PREVIOUS CONVERSATION" in prompt
     assert "What does main do?" in prompt
@@ -198,7 +198,7 @@ def test_chat_handles_missing_relevant_context(
     register_user,
     project_factory,
     file_factory,
-    fake_ollama,
+    fake_gemini,
 ):
     user, headers = register_user("chat-nocontext@example.com")
     project = project_factory(user.id, "No Context Project")
@@ -212,7 +212,7 @@ def test_chat_handles_missing_relevant_context(
 
     assert response.status_code == 200
 
-    prompt = fake_ollama["prompt"]
+    prompt = fake_gemini["prompt"]
 
     assert "No relevant source code chunks were found" in prompt
     assert "insufficient" in prompt.lower()
@@ -224,7 +224,7 @@ def test_conversation_is_isolated_per_user(
     project_factory,
     file_factory,
     chunk_factory,
-    fake_ollama,
+    fake_gemini,
 ):
     owner, owner_headers, project = _create_chunked_project(
         register_user,
@@ -277,7 +277,7 @@ def test_conversation_id_cannot_be_reused_across_projects(
     project_factory,
     file_factory,
     chunk_factory,
-    fake_ollama,
+    fake_gemini,
 ):
     user, headers = register_user("chat-crossproject@example.com")
 
@@ -309,7 +309,7 @@ def test_conversation_id_cannot_be_reused_across_projects(
     assert response.status_code == 404
 
 
-def test_chat_returns_503_when_ollama_fails(
+def test_chat_returns_503_when_gemini_fails(
     client,
     register_user,
     project_factory,
@@ -328,11 +328,12 @@ def test_chat_returns_503_when_ollama_fails(
 
     async def failing_generate(prompt, system_prompt=None):
         raise RuntimeError(
-            "Could not connect to Ollama. Make sure Ollama is running."
+            "Could not connect to the Gemini API. "
+            "Please check your network connection."
         )
 
     monkeypatch.setattr(
-        chat_service.ollama_service,
+        chat_service.gemini_service,
         "generate_response",
         failing_generate,
     )
@@ -344,7 +345,7 @@ def test_chat_returns_503_when_ollama_fails(
     )
 
     assert response.status_code == 503
-    assert "Ollama" in response.json()["detail"]
+    assert "Gemini" in response.json()["detail"]
 
     # Failed requests must not leave partial conversation data behind.
     assert db_session.query(Chat).filter(
@@ -372,7 +373,7 @@ def test_chat_returns_503_for_empty_ai_response(
         return ""
 
     monkeypatch.setattr(
-        chat_service.ollama_service,
+        chat_service.gemini_service,
         "generate_response",
         empty_generate,
     )
@@ -404,7 +405,7 @@ def test_client_generated_conversation_id_starts_one_conversation(
     project_factory,
     file_factory,
     chunk_factory,
-    fake_ollama,
+    fake_gemini,
     db_session,
 ):
     import uuid
@@ -449,7 +450,7 @@ def test_unknown_non_uuid_conversation_id_returns_404(
     project_factory,
     file_factory,
     chunk_factory,
-    fake_ollama,
+    fake_gemini,
 ):
     user, headers, project = _create_chunked_project(
         register_user,

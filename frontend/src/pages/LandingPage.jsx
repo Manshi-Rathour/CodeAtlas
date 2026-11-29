@@ -750,7 +750,7 @@ function LandingPage() {
               <h3>Explore with AI</h3>
               <p>
                 Browse source and dependency graphs, ask cited questions,
-                and generate grounded documentation with a local model.
+                and generate grounded documentation with Gemini AI.
               </p>
             </div>
           </div>

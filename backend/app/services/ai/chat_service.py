@@ -7,7 +7,7 @@ from app.models.project import Project
 
 from app.services.search.search_service import search_code_chunks
 
-from app.services.ai.ollama_service import ollama_service
+from app.services.ai.gemini_service import gemini_service
 
 from app.services.ai.prompt_builder import (
     build_codebase_system_prompt,
@@ -99,7 +99,7 @@ async def process_chat_message(
     1. Verify project ownership.
     2. Retrieve relevant code.
     3. Build limited AI context.
-    4. Generate an answer using Ollama.
+    4. Generate an answer using Gemini.
     5. Save conversation messages.
     """
 
@@ -183,7 +183,7 @@ async def process_chat_message(
             conversation_history=history,
         )
 
-        answer = await ollama_service.generate_response(
+        answer = await gemini_service.generate_response(
             prompt=prompt,
             system_prompt=system_prompt,
         )

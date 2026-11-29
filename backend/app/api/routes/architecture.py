@@ -33,7 +33,7 @@ async def get_project_architecture(
     Retrieve structural and AI-generated project architecture.
 
     Set include_ai=false to return database-derived facts only.
-    This keeps the page responsive when a local model is busy.
+    This keeps the page responsive when AI generation is slow or unavailable.
     """
 
     try:

@@ -432,7 +432,7 @@ function CodebaseChatPage() {
                     <EmptyState
                       icon={MessageSquare}
                       title="Ask your first question"
-                      message="CodeAtlas searches the analyzed code chunks and asks the local model to explain them. Try one of these:"
+                      message="CodeAtlas searches the analyzed code chunks and asks Gemini AI to explain them. Try one of these:"
                       action={
                         <div className="chat-suggestions">
                           {SUGGESTED_QUESTIONS.map((suggestion) => (

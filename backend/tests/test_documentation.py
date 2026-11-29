@@ -16,7 +16,7 @@ def fake_documentation_ai(monkeypatch):
         return f"# Project Overview\nGenerated documentation {captured['calls']}."
 
     monkeypatch.setattr(
-        documentation_service.ollama_service,
+        documentation_service.gemini_service,
         "generate_response",
         fake_generate,
     )
@@ -268,7 +268,7 @@ def test_documentation_requires_project_files(
     assert "No project files" in response.json()["detail"]
 
 
-def test_documentation_returns_503_when_ollama_fails(
+def test_documentation_returns_503_when_gemini_fails(
     client,
     register_user,
     project_factory,
@@ -290,10 +290,10 @@ def test_documentation_returns_503_when_ollama_fails(
     )
 
     async def failing_generate(prompt, system_prompt=None):
-        raise RuntimeError("Ollama request timed out. Please try again.")
+        raise RuntimeError("Gemini request timed out. Please try again.")
 
     monkeypatch.setattr(
-        documentation_service.ollama_service,
+        documentation_service.gemini_service,
         "generate_response",
         failing_generate,
     )
@@ -334,7 +334,7 @@ def test_documentation_returns_503_for_empty_ai_response(
         return ""
 
     monkeypatch.setattr(
-        documentation_service.ollama_service,
+        documentation_service.gemini_service,
         "generate_response",
         empty_generate,
     )
@@ -393,7 +393,7 @@ def test_documentation_keeps_setup_code_blocks_and_removes_links(
         )
 
     monkeypatch.setattr(
-        documentation_service.ollama_service,
+        documentation_service.gemini_service,
         "generate_response",
         generate_with_setup,
     )

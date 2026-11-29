@@ -21,9 +21,9 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "app/storage/projects"
     MAX_UPLOAD_SIZE_MB: int = 100
 
-    # Local AI configuration
-    OLLAMA_URL: str = "http://localhost:11434"
-    OLLAMA_MODEL: str = "qwen2.5-coder:3b"
+    # Gemini AI configuration
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
 
     # Load environment variables from backend/.env
     model_config = SettingsConfigDict(

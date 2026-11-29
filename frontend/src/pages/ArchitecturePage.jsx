@@ -420,7 +420,7 @@ function ArchitecturePage() {
                   AI Architecture Explanation
                 </h2>
                 <p>
-                  A local model explains the structure above. Exact
+                  Gemini AI explains the structure above. Exact
                   statistics always come from the database.
                 </p>
               </div>

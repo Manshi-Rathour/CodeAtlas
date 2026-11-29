@@ -18,7 +18,7 @@ CodeAtlas helps developers understand unfamiliar repositories by transforming ZI
    - Retrieval-based AI chat with source citations
 4. Deleting a project or account also removes its stored project files.
 
-The platform runs locally using PostgreSQL, FastAPI, React, and optional Ollama for AI features.
+The platform runs locally using PostgreSQL, FastAPI, React, and optional Google Gemini API for AI features.
 
 ## Features
 
@@ -47,7 +47,7 @@ The platform runs locally using PostgreSQL, FastAPI, React, and optional Ollama 
 - Project metrics covering files, symbols, dependencies, endpoints, and AI activity.
 - Sensitive-file filtering during source analysis.
 
-### AI Features (Optional Ollama)
+### AI Features (Optional Gemini API)
 - **Codebase Chat:** Retrieval-based answers with conversation history and file/line citations.
 - **Documentation Generation:** Creates project documentation using source files, manifests, and setup configurations.
 - **Architecture Explanation:** Generates on-demand AI explanations with browser-side caching.
@@ -96,9 +96,9 @@ FastAPI router  ──verifies user + project ownership──► SQLAlchemy sess
 Service layer
    ├── source/         import + extract + delete local folders
    ├── analysis/       read source text, build symbols/chunks/dependencies
-   ├── architecture/   database facts + optional Ollama explanation
-   ├── documentation/  retrieve grounding context + Ollama + sanitize
-   └── ai/             retrieve chunks + conversation history + Ollama
+   ├── architecture/   database facts + optional Gemini explanation
+   ├── documentation/  retrieve grounding context + Gemini + sanitize
+   └── ai/             retrieve chunks + conversation history + Gemini
 ```
 
 ### Database tables
@@ -140,7 +140,7 @@ backend/app/storage/projects/
 | Authentication | PyJWT (HS256), `pwdlib[argon2]` |
 | Parsing | `tree-sitter-language-pack` |
 | Source import | `requests` (GitHub archive API), `python-multipart` (uploads) |
-| AI | Local Ollama server (`qwen2.5-coder:7b` in `.env.example`) |
+| AI | Google Gemini API (`gemini-3.5-flash-lite` in `.env.example`) |
 | Frontend | React 19, React Router 7, Vite 8 |
 | HTTP client | Axios |
 | UI and icons | Lucide React, hand-written CSS, Tailwind CSS 4 (Vite plugin) |
@@ -155,7 +155,7 @@ backend/app/storage/projects/
 - **Python 3.11+**
 - **Node.js 20+** and npm
 - **Docker** (recommended for PostgreSQL) or an existing PostgreSQL 17 instance
-- **Ollama** (optional) for chat, documentation and architecture explanations
+- **Google Gemini API key** (optional) for chat, documentation and architecture explanations
 
 
 ## Setup
@@ -235,16 +235,16 @@ The API client reads `VITE_API_BASE_URL` and falls back to `http://127.0.0.1:800
 VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
 
-### 7. Prepare Ollama (optional)
+### 7. Configure Gemini API (optional)
 
-Chat, architecture explanations and generated documentation call a local model:
+Chat, architecture explanations and generated documentation call the Google Gemini API. Add your API key and preferred model to `backend/.env`:
 
 ```bash
-ollama pull qwen2.5-coder:7b
-ollama serve
+GEMINI_API_KEY=your-gemini-api-key
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-Set `OLLAMA_MODEL` in `backend/.env` to use a different model. Import, analysis, file browsing, API detection and metrics work without Ollama; AI-dependent actions return a `503` when the server or model is unavailable.
+Import, analysis, file browsing, API detection and metrics work without a Gemini API key; AI-dependent actions return a `503` when the key is missing or the Gemini API is unavailable.
 
 ### 8. Create an account
 
@@ -263,8 +263,8 @@ Open the frontend, sign up, and import a ZIP or public GitHub repository from th
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Access-token lifetime in minutes | `30` |
 | `UPLOAD_DIR` | Extracted project storage, relative to `backend/` | `app/storage/projects` |
 | `MAX_UPLOAD_SIZE_MB` | Maximum ZIP upload size | `100` |
-| `OLLAMA_URL` | Local Ollama base URL | `http://localhost:11434` |
-| `OLLAMA_MODEL` | Model used for chat, docs and explanations | `qwen2.5-coder:3b` (config default; `.env.example` uses `7b`) |
+| `GEMINI_API_KEY` | Google Gemini API key | empty (AI disabled until set) |
+| `GEMINI_MODEL` | Gemini model used for chat, docs and explanations | `gemini-3.5-flash-lite` |
 
 ### Root `.env` (Docker Compose)
 
@@ -321,7 +321,7 @@ Environment files are git-ignored. Never commit real secrets.
 - Project-scoped endpoints only return data for projects owned by the caller; otherwise they return `404`.
 - Request and response bodies are JSON unless noted as multipart.
 - Validation errors return `422`.
-- AI-dependent endpoints return `503` when Ollama is unavailable.
+- AI-dependent endpoints return `503` when the Gemini API is unconfigured or unavailable.
 - Interactive, always-current documentation is available at `/docs`.
 
 ### Health and root
@@ -421,7 +421,7 @@ ZIP uploads are limited by `MAX_UPLOAD_SIZE_MB` (default 100). GitHub imports ac
 | `409` | Email already registered |
 | `422` | Request validation failed |
 | `500` | Unexpected server error |
-| `503` | Database or Ollama unavailable |
+| `503` | Database or Gemini API unavailable |
 
 
 ## Security
@@ -468,10 +468,10 @@ python -m pytest -q
 Current result on this machine:
 
 ```text
-212 passed, 1 skipped
+215 passed, 1 skipped
 ```
 
-The skipped test is an opt-in live Ollama integration test. AI calls are mocked elsewhere, keeping the suite fast and deterministic.
+The skipped test is an opt-in live Gemini API integration test. AI calls are mocked elsewhere, keeping the suite fast and deterministic.
 
 Frontend checks:
 
@@ -520,8 +520,8 @@ backend/
 │   ├── test_apis.py                Endpoint detection and metrics
 │   ├── test_chat.py                Conversations and source references
 │   ├── test_documentation.py       Generation, sanitizing and status
-│   ├── test_ollama.py              AI client behaviour and failures
-│   └── test_ollama_integration.py  Opt-in live test (skipped by default)
+│   ├── test_gemini.py              AI client behaviour and failures
+│   └── test_gemini_integration.py  Opt-in live test (skipped by default)
 └── app/
     ├── main.py                     App factory, CORS, router registration
     ├── api/
@@ -562,7 +562,7 @@ backend/
     │   └── project_file.py
     ├── services/
     │   ├── ai/
-    │   │   ├── ollama_service.py   HTTP client for the local model
+    │   │   ├── gemini_service.py   HTTP client for the Gemini API
     │   │   ├── chat_service.py     Retrieval, history and generation
     │   │   └── prompt_builder.py   Grounded prompt assembly
     │   ├── analysis/
@@ -638,7 +638,7 @@ frontend/
 ## Known Limitations
 
 - **AI reliability:** Generated answers, documentation, and explanations may be incomplete or incorrect.
-- **Ollama dependency:** AI features require a running local model; otherwise, requests return `503`.
+- **Gemini API dependency:** AI features require a valid `GEMINI_API_KEY` in `backend/.env` and network access to the Gemini API; otherwise, requests return `503`.
 - **Detection limitations:** API detection is pattern-based, framework detection relies on evidence, and unsupported languages use generic file/chunk handling.
 - **Dependency graph:** Displays only resolved internal imports; external packages are listed separately.
 - **Authentication:** No email verification, password reset, token refresh, or server-side token revocation. Tokens remain in `localStorage`, which is not XSS-hardened.
