@@ -24,11 +24,11 @@ The platform runs locally using PostgreSQL, FastAPI, React, and optional Google 
 
 ### 1. Authentication & Account Management
 
-![Login page](Webpage_images/login.png)
+<img src="Webpage_images/login.png" alt="Login page" width="650">
 
-![Signup page](Webpage_images/signup.png)
+<img src="Webpage_images/signup.png" alt="Signup page" width="650">
 
-![User profile](Webpage_images/profile.png)
+<img src="Webpage_images/profile.png" alt="User profile" width="650">
 
 - Stateless signup, login, and session validation using **PyJWT (`HS256`)**, **Argon2** (`pwdlib[argon2]`) password hashing, and **Pydantic v2** input validation.
 - Protected routes and authenticated API sessions with **React Router** and **Axios**.
@@ -36,11 +36,11 @@ The platform runs locally using PostgreSQL, FastAPI, React, and optional Google 
 
 ### 2. Project Import & Dashboard
 
-![Dashboard](Webpage_images/dashboard.png)
+<img src="Webpage_images/dashboard.png" alt="Dashboard" width="650">
 
-![All projects](Webpage_images/allprojects.png)
+<img src="Webpage_images/allprojects.png" alt="All projects" width="650">
 
-![Project upload](Webpage_images/upload.png)
+<img src="Webpage_images/upload.png" alt="Project upload" width="650">
 
 - Dashboard displaying project summaries, language breakdowns, and analysis status.
 - Secure `.zip` archive upload via `python-multipart` and Python's `zipfile`/`pathlib` with path-traversal, symlink, and upload-size protections.
@@ -49,9 +49,9 @@ The platform runs locally using PostgreSQL, FastAPI, React, and optional Google 
 
 ### 3. Codebase Analysis & Project Overview
 
-![Project overview](Webpage_images/projectOverview1.png)
+<img src="Webpage_images/projectOverview1.png" alt="Project overview" width="650">
 
-![Project overview details](Webpage_images/projectOverview2.png)
+<img src="Webpage_images/projectOverview2.png" alt="Project overview details" width="650">
 
 - Multi-language static parsing powered by **`tree-sitter-language-pack`** across 16 languages (Python, JavaScript, TypeScript, TSX, Java, C, C++, Go, Rust, PHP, Ruby, Swift, Kotlin, HTML, CSS, SQL) without executing imported code.
 - Extracts functions, methods, classes/structs, and searchable code chunks into **PostgreSQL**.
@@ -59,46 +59,46 @@ The platform runs locally using PostgreSQL, FastAPI, React, and optional Google 
 
 ### 4. File Explorer & Source Viewer
 
-![File explorer and source viewer](Webpage_images/files.png)
+<img src="Webpage_images/files.png" alt="File explorer and source viewer" width="650">
 
 - Searchable nested folder tree with language filters, file metadata, and strict path/symlink validation.
 - Syntax-highlighted read-only source code viewer powered by **Monaco Editor (`@monaco-editor/react`)** with extracted symbol navigation.
 
 ### 5. Architecture Analysis & AI Explanation
 
-![Architecture overview](Webpage_images/architecture1.png)
+<img src="Webpage_images/architecture1.png" alt="Architecture overview" width="650">
 
-![Architecture details](Webpage_images/architecture2.png)
+<img src="Webpage_images/architecture2.png" alt="Architecture details" width="650">
 
 - Exact database-derived structural breakdown of modules, directories, languages, symbols, and internal file/module relationships.
 - On-demand grounded architecture narrative generated with the **Google Gemini API** (with automatic model fallback), rendered via **`react-markdown`** with browser-side caching.
 
 ### 6. Interactive Dependency Graph
 
-![Dependency graph](Webpage_images/graph.png)
+<img src="Webpage_images/graph.png" alt="Dependency graph" width="650">
 
 - Extracts imports using **`tree-sitter-language-pack`** and resolves internal module-to-module references while listing external third-party packages separately.
 - Interactive, zoomable, pannable visual dependency graph rendered with **React Flow (`@xyflow/react`)**.
 
 ### 7. HTTP API Explorer & Project Metrics
 
-![API explorer](Webpage_images/api1.png)
+<img src="Webpage_images/api1.png" alt="API explorer" width="650">
 
-![API details](Webpage_images/api2.png)
+<img src="Webpage_images/api2.png" alt="API details" width="650">
 
 - Static route detection that identifies HTTP methods, paths, handlers, and source files across multiple web frameworks.
 - Project-wide metrics covering files, functions, methods, classes, dependencies, detected endpoints, and AI activity.
 
 ### 8. AI Documentation Generator
 
-![Generated documentation](Webpage_images/documentation.png)
+<img src="Webpage_images/documentation.png" alt="Generated documentation" width="650">
 
 - Generates grounded technical documentation using the **Google Gemini API** from the project's source files, symbols, manifests, and detected endpoints.
 - Sanitizes output for safe in-app rendering with **`react-markdown`** and persists generated docs in **PostgreSQL**.
 
 ### 9. AI Codebase Chat
 
-![AI codebase chat](Webpage_images/aichat.png)
+<img src="Webpage_images/aichat.png" alt="AI codebase chat" width="650">
 
 - Multi-turn retrieval-based Q&A over analyzed code chunks powered by the **Google Gemini API**.
 - Persists conversation history, renders answers with **`react-markdown`**, cites exact source files and line ranges, and enforces untrusted-code prompt boundaries.
