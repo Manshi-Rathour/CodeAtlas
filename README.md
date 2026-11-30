@@ -22,67 +22,86 @@ The platform runs locally using PostgreSQL, FastAPI, React, and optional Google 
 
 ## Features
 
-### Authentication and Account
+### 1. Authentication & Account Management
 
 ![Login page](Webpage_images/login.png)
 
 ![Signup page](Webpage_images/signup.png)
-- JWT-based signup and login with Argon2 password hashing.
-- Protected routes and session validation.
-- Profile management, password changes, and account deletion.
 
-### Project Import
+![User profile](Webpage_images/profile.png)
 
-![Project upload](Webpage_images/upload.png)
-- Secure ZIP extraction with path traversal, symlink, and size protections.
-- Public GitHub repository import with branch selection.
-- File metadata and per-user project storage in PostgreSQL and local storage.
+- Stateless signup, login, and session validation using **PyJWT (`HS256`)**, **Argon2** (`pwdlib[argon2]`) password hashing, and **Pydantic v2** input validation.
+- Protected routes and authenticated API sessions with **React Router** and **Axios**.
+- Profile display-name updates, password changes, and full account deletion with cascading cleanup of database records and local project files.
 
-### Code Intelligence
-- Tree-sitter-based extraction of functions, classes, methods, and code chunks.
-- Import and dependency analysis, including internal references and external libraries.
-- Detection of languages, frameworks, databases, and technologies.
-- Architecture summaries and interactive dependency graphs.
-- HTTP API endpoint detection across multiple frameworks.
-- Project metrics covering files, symbols, dependencies, endpoints, and AI activity.
-- Sensitive-file filtering during source analysis.
-
-### AI Features (Optional Gemini API)
-- **Codebase Chat:** Retrieval-based answers with conversation history and file/line citations.
-- **Documentation Generation:** Creates project documentation using source files, manifests, and setup configurations.
-- **Architecture Explanation:** Generates on-demand AI explanations with browser-side caching.
-
-### Frontend Experience
+### 2. Project Import & Dashboard
 
 ![Dashboard](Webpage_images/dashboard.png)
 
 ![All projects](Webpage_images/allprojects.png)
 
+![Project upload](Webpage_images/upload.png)
+
+- Dashboard displaying project summaries, language breakdowns, and analysis status.
+- Secure `.zip` archive upload via `python-multipart` and Python's `zipfile`/`pathlib` with path-traversal, symlink, and upload-size protections.
+- Public GitHub repository import with branch selection.
+- Isolated per-user local storage (`<user_id>/<storage_id>/source/`) with automatic disk cleanup on project or account deletion.
+
+### 3. Codebase Analysis & Project Overview
+
 ![Project overview](Webpage_images/projectOverview1.png)
 
 ![Project overview details](Webpage_images/projectOverview2.png)
 
+- Multi-language static parsing powered by **`tree-sitter-language-pack`** across 16 languages (Python, JavaScript, TypeScript, TSX, Java, C, C++, Go, Rust, PHP, Ruby, Swift, Kotlin, HTML, CSS, SQL) without executing imported code.
+- Extracts functions, methods, classes/structs, and searchable code chunks into **PostgreSQL**.
+- Automatic detection of programming languages, frameworks, libraries, and databases, with sensitive-file filtering before analysis.
+
+### 4. File Explorer & Source Viewer
+
 ![File explorer and source viewer](Webpage_images/files.png)
+
+- Searchable nested folder tree with language filters, file metadata, and strict path/symlink validation.
+- Syntax-highlighted read-only source code viewer powered by **Monaco Editor (`@monaco-editor/react`)** with extracted symbol navigation.
+
+### 5. Architecture Analysis & AI Explanation
 
 ![Architecture overview](Webpage_images/architecture1.png)
 
 ![Architecture details](Webpage_images/architecture2.png)
 
+- Exact database-derived structural breakdown of modules, directories, languages, symbols, and internal file/module relationships.
+- On-demand grounded architecture narrative generated with the **Google Gemini API** (with automatic model fallback), rendered via **`react-markdown`** with browser-side caching.
+
+### 6. Interactive Dependency Graph
+
 ![Dependency graph](Webpage_images/graph.png)
+
+- Extracts imports using **`tree-sitter-language-pack`** and resolves internal module-to-module references while listing external third-party packages separately.
+- Interactive, zoomable, pannable visual dependency graph rendered with **React Flow (`@xyflow/react`)**.
+
+### 7. HTTP API Explorer & Project Metrics
 
 ![API explorer](Webpage_images/api1.png)
 
 ![API details](Webpage_images/api2.png)
 
+- Static route detection that identifies HTTP methods, paths, handlers, and source files across multiple web frameworks.
+- Project-wide metrics covering files, functions, methods, classes, dependencies, detected endpoints, and AI activity.
+
+### 8. AI Documentation Generator
+
 ![Generated documentation](Webpage_images/documentation.png)
+
+- Generates grounded technical documentation using the **Google Gemini API** from the project's source files, symbols, manifests, and detected endpoints.
+- Sanitizes output for safe in-app rendering with **`react-markdown`** and persists generated docs in **PostgreSQL**.
+
+### 9. AI Codebase Chat
 
 ![AI codebase chat](Webpage_images/aichat.png)
 
-![User profile](Webpage_images/profile.png)
-- Dashboard with project summaries and analysis status.
-- Searchable file explorer with nested folders and language filters.
-- Monaco-based source viewer and React Flow dependency graph.
-- Dedicated pages for architecture, documentation, chat, APIs, metrics, and profiles.
+- Multi-turn retrieval-based Q&A over analyzed code chunks powered by the **Google Gemini API**.
+- Persists conversation history, renders answers with **`react-markdown`**, cites exact source files and line ranges, and enforces untrusted-code prompt boundaries.
 
 ### Request flow
 
